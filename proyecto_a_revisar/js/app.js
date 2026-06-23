@@ -12,52 +12,55 @@ const estadoAplicacion = {
 };
 
 function normalizarTexto(valor) {
-  return valor.trim();
+  return String(valor).trim();
+}
+
+function validarEmail(email) {
+  const regexEmail = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+  return regexEmail.test(email);
 }
 
 function validarDatos(datos) {
   const errores = [];
+  const telefonoSoloDigitos = datos.telefono.replace(/\D/g, '');
 
-  // Requisito: el nombre debe tener al menos 3 caracteres.
-  if (datos.nombre.length <= 3) {
+  if (!datos.nombre || datos.nombre.length < 3) {
     errores.push('El nombre debe tener al menos 3 caracteres.');
   }
 
-  // Requisito: el teléfono debe tener exactamente 10 dígitos numéricos.
-  if (!datos.telefono.includes(10)) {
-    errores.push('El teléfono debe tener exactamente 10 dígitos numéricos.');
+  if (!telefonoSoloDigitos || telefonoSoloDigitos.length < 10) {
+    errores.push('El teléfono debe tener al menos 10 dígitos numéricos.');
   }
 
-  // Requisito: la edad debe estar entre 12 y 80.
-  if (datos.edad < 12 && datos.edad > 80) {
+  if (Number.isNaN(datos.edad) || datos.edad < 12 || datos.edad > 80) {
     errores.push('La edad debe estar entre 12 y 80 años.');
   }
 
-  // Requisito: la asistencia debe estar entre 0 y 100.
-  if (datos.asistencia < 0 || datos.asistencia > 100) {
+  if (Number.isNaN(datos.asistencia) || datos.asistencia < 0 || datos.asistencia > 100) {
     errores.push('La asistencia debe estar entre 0 y 100.');
   }
 
-  // Requisito: actividades entre 0 y 5.
-  if (datos.actividades < 0 || datos.actividades > 5) {
+  if (Number.isNaN(datos.actividades) || datos.actividades < 0 || datos.actividades > 5) {
     errores.push('Las actividades completadas deben estar entre 0 y 5.');
   }
 
-  if (datos.taller === '') {
+  if (!datos.taller) {
     errores.push('Debe seleccionar un taller.');
+  }
+
+  if (datos.email !== undefined && datos.email !== '') {
+    if (!validarEmail(datos.email)) {
+      errores.push('El correo electrónico no tiene un formato válido.');
+    }
   }
 
   return errores;
 }
 
 function clasificarParticipante(datos) {
-  // Requisito esperado:
-  // - Certificado: asistencia >= 80 y actividades >= 3.
-  // - En seguimiento: asistencia >= 60 y actividades >= 2.
-  // - Requiere refuerzo: los demás casos.
-  if (datos.asistencia > 80 && datos.actividades >= 3) {
+  if (datos.asistencia >= 80 && datos.actividades >= 3) {
     return 'Certificado';
-  } else if (datos.asistencia >= 60 || datos.actividades >= 2) {
+  } else if (datos.asistencia >= 60 && datos.actividades >= 2) {
     return 'En seguimiento';
   } else {
     return 'Requiere refuerzo';
@@ -65,25 +68,21 @@ function clasificarParticipante(datos) {
 }
 
 function calcularCupoSugerido(taller) {
-  let cupo = 0;
-
   switch (taller) {
     case 'huerta':
-      cupo = 20;
+      return 20;
     case 'programacion':
-      cupo = 15;
+      return 15;
     case 'emprendimiento':
-      cupo = 25;
+      return 25;
     default:
-      cupo = 10;
+      return 10;
   }
-
-  return cupo;
 }
 
 function crearRegistro(datos) {
   const registro = {
-    id: estadoAplicacion.registros.length,
+    id: estadoAplicacion.registros.length + 1,
     nombre: datos.nombre,
     telefono: datos.telefono,
     edad: datos.edad,
@@ -105,7 +104,8 @@ function obtenerClaseEstado(estado) {
 }
 
 function agregarFila(registro) {
-  const tbody = document.getElementById('tabla-body');
+  const tbody = document.getElementById('tbody-registros');
+  if (!tbody) return;
 
   tbody.innerHTML += `
     <tr>
@@ -124,7 +124,7 @@ function actualizarIndicadores() {
   document.getElementById('total-registros').textContent = estadoAplicacion.registros.length;
 
   const certificados = estadoAplicacion.registros.filter(function (registro) {
-    return registro.estado = 'Certificado';
+    return registro.estado === 'Certificado';
   }).length;
 
   const seguimiento = estadoAplicacion.registros.filter(function (registro) {
@@ -150,15 +150,18 @@ function mostrarExito(registro) {
 function leerFormulario() {
   return {
     nombre: normalizarTexto(document.getElementById('nombre').value),
-    telefono: document.getElementById('telefono').value,
-    edad: document.getElementById('edad').value,
-    asistencia: document.getElementById('asistencia').value,
-    actividades: document.getElementById('actividades').value,
-    taller: document.getElementById('taller').value
+    telefono: normalizarTexto(document.getElementById('telefono').value),
+    edad: Number(document.getElementById('edad').value),
+    asistencia: Number(document.getElementById('asistencia').value),
+    actividades: Number(document.getElementById('actividades').value),
+    taller: document.getElementById('taller').value,
+    email: document.getElementById('email') ? normalizarTexto(document.getElementById('email').value) : ''
   };
 }
 
 function manejarEnvio(evento) {
+  evento.preventDefault();
+
   const datos = leerFormulario();
   const errores = validarDatos(datos);
 
@@ -173,22 +176,23 @@ function manejarEnvio(evento) {
 }
 
 function limpiarFormulario() {
-  document.getElementById('form-registro').reset();
-  document.getElementById('mensajes').className = 'messages';
-  document.getElementById('mensajes').textContent = '';
+  const formulario = document.getElementById('form-registro');
+  if (!formulario) return;
+
+  formulario.reset();
+  const panel = document.getElementById('mensajes');
+  panel.className = 'messages';
+  panel.textContent = '';
 }
 
 function generarResumen(registros) {
-  const nombres = [];
-
-  for (let i = 0; i <= registros.length; i++) {
-    nombres.push(registros[i].nombre);
-  }
+  const nombres = registros.map(function (registro) {
+    return registro.nombre;
+  });
 
   return `Participantes: ${nombres.join(', ')}`;
 }
 
-// Se exponen funciones para pruebas.
 window.QAApp = {
   estadoAplicacion,
   normalizarTexto,
@@ -199,6 +203,13 @@ window.QAApp = {
   generarResumen
 };
 
-// Conexión con la interfaz.
-document.getElementById('registro-form').addEventListener('submit', manejarEnvio);
-document.getElementById('btn-reset').addEventListener('click', limpiarFormulario);
+const formulario = document.getElementById('form-registro');
+const botonLimpiar = document.getElementById('btn-limpiar');
+
+if (formulario) {
+  formulario.addEventListener('submit', manejarEnvio);
+}
+
+if (botonLimpiar) {
+  botonLimpiar.addEventListener('click', limpiarFormulario);
+}

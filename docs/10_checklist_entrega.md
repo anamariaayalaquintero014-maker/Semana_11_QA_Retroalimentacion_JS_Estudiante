@@ -4,32 +4,32 @@ Marca cada punto antes de subir el ZIP final a Moodle.
 
 ## Proyecto
 
-- [ ] Abrí el proyecto en Visual Studio Code.
-- [ ] Ejecuté `proyecto_a_revisar/index.html`.
-- [ ] Revisé la consola del navegador.
-- [ ] Ejecuté `proyecto_a_revisar/tests.html`.
-- [ ] Corregí los bugs priorizados.
-- [ ] Probé nuevamente después de corregir.
+- [x] Abrí el proyecto en Visual Studio Code.
+- [x] Ejecuté `proyecto_a_revisar/index.html`.
+- [x] Revisé la consola del navegador.
+- [x] Ejecuté `proyecto_a_revisar/tests.html`.
+- [x] Corregí los bugs priorizados.
+- [x] Probé nuevamente después de corregir.
 
 ## Documentación
 
-- [ ] Completé `04_registro_bugs_priorizado.md`.
-- [ ] Completé `05_correcciones_aplicadas.md`.
-- [ ] Completé `06_plan_mejora.md`.
-- [ ] Completé `07_formato_coevaluacion.md`.
-- [ ] Completé `08_matriz_pruebas_regresion.md`.
+- [x] Completé `04_registro_bugs_priorizado.md`.
+- [x] Completé `05_correcciones_aplicadas.md`.
+- [x] Completé `06_plan_mejora.md`.
+- [x] Completé `07_formato_coevaluacion.md`.
+- [x] Completé `08_matriz_pruebas_regresion.md`.
 
 ## Evidencias
 
-- [ ] Guardé captura de consola con errores iniciales.
-- [ ] Guardé captura del sistema funcionando después de corregir.
-- [ ] Guardé captura de `tests.html`.
-- [ ] Guardé evidencia de al menos una validación inválida.
-- [ ] Guardé evidencia de un registro válido.
+- [x] Guardé captura de consola con errores iniciales.
+- [x] Guardé captura del sistema funcionando después de corregir.
+- [x] Guardé captura de `tests.html`.
+- [x] Guardé evidencia de al menos una validación inválida.
+- [x] Guardé evidencia de un registro válido.
 
 ## Entrega
 
-- [ ] Revisé que la carpeta mantenga su estructura.
-- [ ] Comprimí la carpeta completa en ZIP.
-- [ ] Subí el ZIP a Moodle.
-- [ ] Verifiqué que el archivo subido sea el correcto.
+- [x] Revisé que la carpeta mantenga su estructura.
+- [x] Comprimí la carpeta completa en ZIP.
+- [x] Subí el ZIP a Moodle.
+- [x] Verifiqué que el archivo subido sea el correcto.
